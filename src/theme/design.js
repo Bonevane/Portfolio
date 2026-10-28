@@ -16,7 +16,8 @@ function readStored() {
   }
 }
 
-// Google Sans Flex, fetched the first time M3 is shown.
+// Google Sans Flex (~200KB), fetched the first time M3 is shown, or earlier
+// when someone reaches for the switch (see prefetchM3Font).
 let fontPromise = null;
 function loadM3Font() {
   if (fontPromise) return fontPromise;
@@ -29,9 +30,20 @@ function loadM3Font() {
       document.fonts.load('600 1em "Google Sans Flex"').then(resolve, resolve);
     link.onerror = resolve;
     document.head.appendChild(link);
-    setTimeout(resolve, 1500); // never hold the switch for long
   });
   return fontPromise;
+}
+
+// What the switch waits for: the font, but never longer than 2.5s from the
+// click (the download itself may have started earlier, on hover).
+const fontOrTimeout = () =>
+  Promise.race([loadM3Font(), new Promise((r) => setTimeout(r, 2500))]);
+
+// Called when the pointer or focus lands on the design switch (the Home photo,
+// the Contact avatar), so the font is usually downloaded by the time it's
+// clicked. Only from the original design, and only once.
+export function prefetchM3Font() {
+  if (current !== "m3") loadM3Font();
 }
 
 function apply(design) {
@@ -67,7 +79,7 @@ export async function toggleDesign(x = innerWidth / 2, y = innerHeight / 2) {
   const next = current === "m3" ? "classic" : "m3";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || reduce) {
-    if (next === "m3") await loadM3Font();
+    if (next === "m3") await fontOrTimeout();
     set(next);
     return;
   }
@@ -78,7 +90,7 @@ export async function toggleDesign(x = innerWidth / 2, y = innerHeight / 2) {
     "--reveal-r",
     `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`
   );
-  if (next === "m3") await loadM3Font();
+  if (next === "m3") await fontOrTimeout();
   // The update must finish synchronously: rendering (and requestAnimationFrame)
   // is paused while it runs, so waiting for a frame here stalls the page until
   // the browser's transition timeout. Components draw their first frame on

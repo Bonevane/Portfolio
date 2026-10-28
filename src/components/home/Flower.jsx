@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import "./Flower.css";
-import { toggleDesign, useDesign } from "../../theme/design.js";
+import { prefetchM3Font, toggleDesign, useDesign } from "../../theme/design.js";
 
 export default function Flower() {
   const ref = useRef(null);
@@ -142,6 +142,9 @@ export default function Flower() {
             alt="Rafay Ahmad - Bonevane"
             className="w-[90%] h-[90%] object-cover rounded-full cursor-pointer"
             onClick={(e) => toggleDesign(e.clientX, e.clientY)}
+            onPointerEnter={prefetchM3Font}
+            onPointerDown={prefetchM3Font}
+            onFocus={prefetchM3Font}
           />
           <span className="design-hint">
             {design === "m3" ? "Back to the original" : "Tap for another look :)"}

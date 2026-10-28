@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState, useEffect, useMemo } from "react";
 import { socials, bonevaneIcon } from "../../data/Socials";
 import "./Orbit.css";
-import { toggleDesign, useDesign } from "../../theme/design.js";
+import { prefetchM3Font, toggleDesign, useDesign } from "../../theme/design.js";
 
 // In the Material 3 design each platform chip takes a different M3 shape.
 const chipShapes = ["cookie9", "clover4", "sunny", "cookie6", "cookie12", "cookie8", "verySunny", "cookie7"];
@@ -54,6 +54,9 @@ export default function Orbit() {
         className="orbit-center group absolute top-0 right-0 z-10 hover:scale-110 transition-transform duration-400 ease-[cubic-bezier(0.34,2,0.64,1)] cursor-pointer"
         ref={centerRef}
         onClick={(e) => toggleDesign(e.clientX, e.clientY)}
+        onPointerEnter={prefetchM3Font}
+        onPointerDown={prefetchM3Font}
+        onFocus={prefetchM3Font}
       >
         <span className="orbit-tooltip left-1/2 top-full mt-3">
           {design === "m3" ? "Back to the original" : "That's me"}

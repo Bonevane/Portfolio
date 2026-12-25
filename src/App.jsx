@@ -60,7 +60,10 @@ export default function App() {
     }
     
     // Per-route title, description, canonical and social tags
-    if (currentTab) applySeo(onExperience ? "Experience" : currentTab);
+    // A project page keeps its own from the start: the card only opens after the
+    // intro animation, and until then crawlers would see the Portfolios canonical.
+    if (onProjectPage) applySeo(projectSeo(projects.find((p) => p.slug === onProjectPage)));
+    else if (currentTab) applySeo(onExperience ? "Experience" : currentTab);
   }, [currentTab]);
 
   // Warm the phone chunk (three.js + model) once the user is on Misc, so

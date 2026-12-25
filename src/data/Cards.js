@@ -91,17 +91,71 @@ export const projects = [
     ]
   },
   {
+    title: "F1 RL Driver",
+    section: "Experiments",
+    description:
+      "An AI that taught itself to drive the Red Bull Ring in F1 2020. It learns from the game's live telemetry, with an overlay showing what it sees.",
+    tags: ["Python", "RL", "SAC", "F1 2020"],
+    live: "",
+    code: "https://github.com/Bonevane/F1-Reinforcement",
+    thumbnail: "/projects/F1RL.webp",
+    media: [
+      {
+        type: 'video',
+        url: '/videos/f1-rl-lap.mp4',
+        aspect: '16 / 9',
+        title: 'F1 RL Driver',
+        description: 'One full lap of the Red Bull Ring in 1:11.4, driven by the trained agent, with an overlay of what it sees.'
+      },
+      { type: 'image', url: '/projects/F1RL-2.webp' },
+      { type: 'image', url: '/projects/F1RL-3.webp' }
+    ]
+  },
+  {
+    title: "Hyaline",
+    section: "Experiments",
+    description:
+      "Live desktop widgets for your Mac, made of real Liquid Glass. Sixty-three of them, built to look like they shipped with macOS.",
+    tags: ["Swift", "SwiftUI", "macOS"],
+    live: "https://github.com/Bonevane/Hyaline/releases",
+    code: "https://github.com/Bonevane/Hyaline",
+    thumbnail: "/projects/Hyaline.webp",
+    media: [
+      { type: 'image', url: '/projects/Hyaline.webp' },
+      { type: 'image', url: '/projects/Hyaline-2.webp' },
+      { type: 'image', url: '/projects/Hyaline-3.webp' },
+      { type: 'image', url: '/projects/Hyaline-4.webp' },
+      { type: 'image', url: '/projects/Hyaline-5.webp' }
+    ]
+  },
+  {
+    title: "WheelBridge",
+    section: "Experiments",
+    description:
+      "Force feedback for Logitech racing wheels in Windows games on a Mac. Works with CrossOver, Whisky and other Wine apps, without turning off SIP.",
+    tags: ["Swift", "C", "Wine", "macOS"],
+    live: "https://github.com/Bonevane/WheelBridge/releases",
+    code: "https://github.com/Bonevane/WheelBridge",
+    thumbnail: "/projects/WheelBridge.webp",
+    media: [
+      { type: 'image', url: '/projects/WheelBridge.webp' },
+      { type: 'image', url: '/projects/WheelBridge-2.webp' },
+      { type: 'image', url: '/projects/WheelBridge-3.webp' }
+    ]
+  },
+  {
     title: "Bridge",
     section: "Experiments",
     description:
-      "Your Android phone on your Mac or PC, from anywhere. See and control it over any network, even when it's locked, with shared clipboard and notifications.",
+      "Your Android phone on your Mac, Windows or Linux computer, from anywhere. See and control it over any network, even when it's locked, with shared files, clipboard and notifications.",
     tags: ["Kotlin", "Swift", "Rust", "iroh"],
     live: "https://github.com/Bonevane/Bridge/releases",
     code: "https://github.com/Bonevane/Bridge",
     thumbnail: "/projects/Bridge.webp",
     media: [
       { type: 'image', url: '/projects/Bridge.webp' },
-      { type: 'image', url: '/projects/Bridge-2.webp' }
+      { type: 'image', url: '/projects/Bridge-2.webp' },
+      { type: 'image', url: '/projects/Bridge-3.webp' }
     ]
   },
   {
@@ -405,7 +459,10 @@ export const longDescriptions = {
   "autolist": "An inventory of cars from Grand Theft Auto V, listing them by manufacturer and vehicle class. It's a server-rendered Express app backed by PostgreSQL on Neon, built for The Odin Project to learn routing, controllers and working with a real database.",
   "notebox": "A small message board built with Express and EJS for The Odin Project. Anyone can post a message with their name, and messages are stored in PostgreSQL and rendered on the server. A first step into backend development.",
   "cuda-neural-net": "A neural network for handwritten digit classification (MNIST) written from scratch in CUDA, with cuBLAS for the matrix maths. It's a small network (784 → 128 → 10, with ReLU and softmax) trained with SGD and momentum on the GPU, and it reaches 97.5% accuracy on the MNIST test set.",
-  "bridge": "Bridge lets you see and control your Android phone from a Mac or Windows PC over any network, including when the phone is locked, with a shared clipboard and notifications. The phone keeps an encrypted iroh tunnel open, briefly grants itself shell access through wireless debugging when you connect, and streams using scrcpy's capture code. The phone app is Kotlin and Jetpack Compose, the Mac app is SwiftUI, and the Windows app is Rust with Slint. The ADB client, scrcpy protocol and H.264/AAC handling are all written by hand.",
+  "f1-rl-driver": "A reinforcement learning agent that drives F1 2020 around the Red Bull Ring. It reads the game's live telemetry, looks about 140 metres down the track, and steers through a virtual Xbox pad 20 times a second. It started from laps I recorded on my racing wheel, then improved by driving on its own with Soft Actor-Critic (SAC). The full lap in the video is a 1:11.4, and the overlay shows what the agent sees.",
+  "hyaline": "Hyaline puts live widgets on the macOS 26 desktop, made from the same Liquid Glass Apple uses. Apple's own widgets only refresh now and then, so things like CPU graphs, seek bars and fan speeds can't move while you watch. Hyaline gives each widget its own window on the desktop layer instead, snapped to Apple's grid, and slows down on battery to save power. There are 63 of them, covering clocks, weather, calendar, music, system stats and more. Built with Swift, SwiftUI and AppKit.",
+  "wheelbridge": "WheelBridge gives Logitech racing wheels force feedback in Windows games running on a Mac through CrossOver, Whisky, Heroic or any other Wine. Normally the wheel steers but never pushes back. WheelBridge puts a small DirectInput proxy, written in C, inside the Wine bottle, which passes the game's effects through shared memory to a Swift helper that drives the real wheel 500 times a second. It needs no kernel extension and no SIP changes, and it releases the motor if a game stalls or crashes. Tested with a G29 and F1 2021 on CrossOver.",
+  "bridge": "Bridge lets you see and control your Android phone from a Mac, Windows or Linux computer over any network, including when the phone is locked. It also shares files, clipboard, notifications, media controls and sign-in codes, and can open phone apps in their own windows. The connection runs through an end-to-end encrypted iroh tunnel, or Bluetooth for the small things when the phone is nearby, and the screen is streamed with scrcpy's server. It doesn't need root or an account. The phone app is Kotlin and Jetpack Compose, the Mac app is SwiftUI, and the Windows and Linux app is Rust with Slint. Linux support is still in alpha.",
   "inside": "INSIDE is a narrative text adventure inspired by To the Moon, Signalis and Undertale, written in C++ with SFML. You explore with typed commands (look, move, interact), piece together memories, and fight in a turn-based combat system with attack, defend and focus moves. It has an inventory, a map, and save and load. Released on itch.io for Windows.",
   "orrery": "Orrery is a 2D gravity sandbox built in Java with LibGDX. You place planets, stars and black holes, drag to set their starting velocity, and watch orbits, collisions and slingshots play out in real time. There are trails, a camera that can follow any body, and a debug view showing velocity vectors and masses. It runs in the browser and on Android.",
   "path-tracer": "A path tracer built in Unity with HLSL shaders. It simulates light bouncing around a scene to produce realistic lighting, shadows and reflections, and was my way of learning how rendering engines like Blender's Cycles actually work.",

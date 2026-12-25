@@ -15,6 +15,9 @@ export const tabsFromPath = {
   "/contact": "Contact",
 };
 
+// The Experience overlay sits on top of the Portfolios tab but has its own URL.
+export const experiencePath = "/experience";
+
 // Project pages live under /projects/<slug> and are part of the Portfolios tab.
 const projectSlugs = new Set(projects.map((p) => p.slug));
 
@@ -26,5 +29,6 @@ export function projectSlugFromPath(path) {
 
 export function tabFromPath(path) {
   if (tabsFromPath[path]) return tabsFromPath[path];
+  if (path === experiencePath) return "Portfolios";
   return projectSlugFromPath(path) ? "Portfolios" : "404";
 }

@@ -6,9 +6,9 @@ export { siteUrl };
 
 export const seo = {
   Home: {
-    title: "Rafay Ahmad | Creative Developer & Designer",
+    title: "Rafay Ahmad (Bonevane) | Creative Developer & Designer",
     description:
-      "Creative developer and designer from Pakistan crafting interactive experiences with React, Next.js, Three.js, Blender and Unity. Web apps, 3D art, games and research.",
+      "Rafay Ahmad, aka Bonevane, is a software engineer, creative developer and researcher at NUST, Pakistan. Web apps, 3D art, games and deep learning research.",
     path: "/",
   },
   Portfolios: {
@@ -16,6 +16,12 @@ export const seo = {
     description:
       "Selected work by Rafay Ahmad: web apps built with React and Next.js, Blender renders and animations, Unity games, AR tools, CUDA and deep learning experiments.",
     path: "/portfolios",
+  },
+  Experience: {
+    title: "Experience & Publications | Rafay Ahmad",
+    description:
+      "Rafay Ahmad's work and research: Urdu OCR at TUKL, NUST, published at ICDAR 2026, on-device AI at RPTU in Germany, and frontend and design work.",
+    path: "/experience",
   },
   Misc: {
     title: "Gallery & Skills | Rafay Ahmad",

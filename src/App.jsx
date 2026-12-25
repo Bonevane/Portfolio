@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 
 import Aurora from "./bits/Aurora";
 import ShapeBackground from "./theme/ShapeBackground.jsx";
@@ -11,14 +11,16 @@ import Dock from "./components/dock/Dock.jsx";
 import Cards from "./components/cards/Cards.jsx";
 import VideoPlayer from "./components/player/VideoPlayer.jsx";
 import TextOverlay from "./components/text/Text.jsx";
+import SiteIndex from "./components/text/SiteIndex.jsx";
 import Gallery from "./components/gallery/Gallery.jsx";
 const Phone = lazy(() => import("./components/phone/Phone.jsx"));
 import Orbit from "./components/orbit/Orbit.jsx";
 import Experience from "./components/experience/Experience.jsx";
 import { picsLeft, picsRight } from "./data/Pictures.js";
 import { colors } from "./data/Colors.js";
-import { paths, tabFromPath, projectSlugFromPath } from "./data/Paths.js";
-import { applySeo } from "./data/Seo.js";
+import { paths, tabFromPath, projectSlugFromPath, experiencePath } from "./data/Paths.js";
+import { projects } from "./data/Cards.js";
+import { applySeo, projectSeo } from "./data/Seo.js";
 import "./App.css";
 
 export default function App() {
@@ -27,9 +29,9 @@ export default function App() {
   const initialTab = tabFromPath(initialPath);
   const [currentTab, setCurrentTab] = useState(initialTab);
   const [cardSection, setCardSection] = useState(0);
-  const [miscSection, setMiscSection] = useState("Photos");
+  const [miscSection, setMiscSection] = useState("Gallery");
   const [activeVideo, setActiveVideo] = useState(null);
-  const [activeExperience, setActiveExperience] = useState(false);
+  const [activeExperience, setActiveExperience] = useState(initialPath === experiencePath);
   let color = ["", "", ""];
 
   useEffect(() => {
@@ -51,12 +53,14 @@ export default function App() {
     // /projects/<slug> belongs to the Portfolios tab; Cards manages that URL.
     const onProjectPage =
       currentTab === "Portfolios" && projectSlugFromPath(window.location.pathname);
-    if (window.location.pathname !== newPath && !onProjectPage) {
+    const onExperience =
+      currentTab === "Portfolios" && window.location.pathname === experiencePath;
+    if (window.location.pathname !== newPath && !onProjectPage && !onExperience) {
       window.history.pushState({ tab: currentTab }, "", newPath);
     }
     
     // Per-route title, description, canonical and social tags
-    if (currentTab) applySeo(currentTab);
+    if (currentTab) applySeo(onExperience ? "Experience" : currentTab);
   }, [currentTab]);
 
   // Warm the phone chunk (three.js + model) once the user is on Misc, so
@@ -70,6 +74,7 @@ export default function App() {
       const path = window.location.pathname;
       const tab = tabFromPath(path);
       setCurrentTab(tab);
+      setActiveExperience(path === experiencePath);
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -77,6 +82,23 @@ export default function App() {
 
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
+
+  // Like project cards, the Experience overlay swaps the URL in place. Closing
+  // it puts back whatever was underneath (the carousel or an open project).
+  const pathUnderExperience = useRef(paths.Portfolios);
+  const openExperience = () => {
+    pathUnderExperience.current = window.location.pathname;
+    window.history.replaceState(window.history.state, "", experiencePath);
+    applySeo("Experience");
+    setActiveExperience(true);
+  };
+  const closeExperience = () => {
+    const path = pathUnderExperience.current;
+    const slug = projectSlugFromPath(path);
+    window.history.replaceState(window.history.state, "", path);
+    applySeo(slug ? projectSeo(projects.find((p) => p.slug === slug)) : "Portfolios");
+    setActiveExperience(false);
+  };
 
   // Active Section calculation (For colors and text)
   let activeSectionKey = currentTab === "Portfolios" ? cardSection : currentTab;
@@ -94,6 +116,7 @@ export default function App() {
     <div className=" w-screen h-screen overflow-hidden relative">
       <ShapeDefs />
       <Cursor />
+      {(currentTab === "Home" || currentTab === "Portfolios") && <SiteIndex />}
       
       {/* Background stays completely static */}
       <div className="absolute inset-0 w-full h-full">
@@ -118,7 +141,7 @@ export default function App() {
             activeSectionKey={activeSectionKey}
             setMiscSection={setMiscSection}
             setActiveVideo={setActiveVideo}
-            setActiveExperience={setActiveExperience}
+            openExperience={openExperience}
           />
 
         {/* Show content based on active tab */}
@@ -155,7 +178,7 @@ export default function App() {
       )}
 
       {activeExperience && (
-        <Experience onClose={() => setActiveExperience(false)} />
+        <Experience onClose={closeExperience} />
       )}
     </div>
   );

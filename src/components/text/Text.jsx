@@ -1,10 +1,11 @@
 import SplitText from "../../bits/SplitText";
 import { sectionMap } from "../../data/Sections.js";
+import { experiencePath } from "../../data/Paths.js";
 import { cinematicMedia } from "../../data/Videos.js";
 import ToggleSwitch from "./Toggle";
 import "./Text.css";
 
-export default function TextOverlay({ tab, activeSectionKey, setMiscSection, setActiveVideo, setActiveExperience }) {
+export default function TextOverlay({ tab, activeSectionKey, setMiscSection, setActiveVideo, openExperience }) {
   let title = "";
   let subtitles = [""];
 
@@ -66,14 +67,17 @@ export default function TextOverlay({ tab, activeSectionKey, setMiscSection, set
           className="text-[#CEC9C9] text-[1.2em] font-[Teachers] mt-2 flex items-center gap-4"
           style={{ pointerEvents: "all" }}
         >
-          <button 
+          <a
+            href={experiencePath}
             className="exp-btn toggle flex items-center gap-3 rounded-full border border-[#757575]/70 px-[2em] py-[0.8em] bg-[#D9D9D9]/15 text-[#CEC9C9] hover:bg-white/20 transition-all carousel-nav-btn font-inherit text-[1em]"
-            onClick={() => {
-              if (setActiveExperience) setActiveExperience(true);
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              openExperience();
             }}
           >
             Experience & Publications
-          </button>
+          </a>
         </div>
       )}
 

@@ -6,6 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { seo, siteUrl, projectSeo } from "../src/data/Seo.js";
 import { cards, projects } from "../src/data/Cards.js";
+import { experiences } from "../src/data/ExperienceData.js";
+import { sectionMap } from "../src/data/Sections.js";
 import { picsLeft, picsRight } from "../src/data/Pictures.js";
 
 const esc = (s) =>
@@ -45,34 +47,71 @@ function pageFor(template, entry) {
 
 const absUrl = (u) => siteUrl + "/" + u.replace(/^\.?\//, "");
 
-// Plain-HTML version of the site's navigation and project list, rendered into
-// <div id="root"> at build time and hidden. Crawlers still read its links from
-// the raw HTML (the carousel only ever draws a few cards at once), and React
-// replaces it when the app mounts. Visitors without JavaScript get the
-// <noscript> fallback instead.
-function siteIndex(extra = "") {
+const NOSCRIPT = /<noscript>[\s\S]*?<\/noscript>/;
+const link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
+
+// Plain-HTML list of every page and project, included on every page.
+function siteIndex() {
   const sections = [...new Set(projects.map((p) => p.section))];
-  const names = { Web_Dev: "Web Dev", Blender: "3D & Design", Game_Dev: "Game Dev", Experiments: "Experiments" };
   const lists = sections
     .map((sec) => {
       const items = projects
         .filter((p) => p.section === sec)
-        .map((p) => `<li><a href="/projects/${p.slug}">${esc(p.title)}</a></li>`)
+        .map((p) => `<li>${link(`/projects/${p.slug}`, p.title)}</li>`)
         .join("");
-      return `<h2>${esc(names[sec] || sec)}</h2><ul>${items}</ul>`;
+      return `<h3>${esc(sectionMap[sec].title)}</h3><ul>${items}</ul>`;
     })
     .join("");
-  return `<div id="root"><div class="prerender" style="display: none">
-      <nav><a href="/">Home</a> · <a href="/portfolios">Portfolio</a> · <a href="/misc">Gallery &amp; Skills</a> · <a href="/contact">Contact</a></nav>
-      ${extra}
-      <h1>Projects by Rafay Ahmad (Bonevane)</h1>${lists}
-    </div></div>`;
+  return `<nav>${link("/", "Home")} · ${link("/portfolios", "Portfolio")} · ${link("/experience", "Experience & Publications")} · ${link("/misc", "Gallery & Skills")} · ${link("/contact", "Contact")}</nav>
+      <h2>Projects by Rafay Ahmad (Bonevane)</h2>${lists}`;
 }
 
-function withIndex(html, extra) {
+// Puts a page's readable content in the raw HTML twice: hidden inside
+// <div id="root">, where crawlers read it and React replaces it on mount, and
+// in <noscript> for visitors without JavaScript.
+function withContent(html, content) {
   if (!html.includes('<div id="root"></div>')) throw new Error("seoPages: empty #root not found");
-  return html.replace('<div id="root"></div>', siteIndex(extra));
+  if (!NOSCRIPT.test(html)) throw new Error("seoPages: <noscript> not found");
+  const body = `<main>${content}</main>
+      ${siteIndex()}`;
+  return html
+    .replace(NOSCRIPT, () => `<noscript>
+      <div style="font-family: sans-serif; padding: 2rem; color: #cec9c9; background: #000">
+      ${body}
+      </div>
+    </noscript>`)
+    .replace('<div id="root"></div>', () => `<div id="root"><div class="prerender" style="display: none">
+      ${body}
+    </div></div>`);
 }
+
+function withJsonLd(html, data) {
+  const json = JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c");
+  return html.replace("</head>", () => `  <script type="application/ld+json">${json}</script>\n  </head>`);
+}
+
+const profileLinks = `<p>Find me on ${[
+  ["https://github.com/bonevane", "GitHub"],
+  ["https://linkedin.com/in/rafay-ahmad", "LinkedIn"],
+  ["https://scholar.google.com/citations?user=ca8uq2cAAAAJ", "Google Scholar"],
+  ["https://orcid.org/0009-0008-3058-1965", "ORCID"],
+  ["https://x.com/Bonevane_", "X"],
+  ["https://youtube.com/@bonevane", "YouTube"],
+  ["https://instagram.com/rafay_ahmad44", "Instagram"],
+  ["https://bonevane.itch.io", "itch.io"],
+].map(([href, text]) => link(href, text)).join(", ")}.</p>`;
+
+const pageContent = {
+  Home: `<h1>Rafay Ahmad</h1><p>${esc(seo.Home.description)}</p>${profileLinks}`,
+  Portfolios: `<h1>Portfolio</h1><p>${esc(seo.Portfolios.description)}</p>`,
+  Experience: `<h1>Rafay Ahmad: Experience &amp; Publications</h1>${experiences
+    .map((e) => `<h2>${esc(e.title)}</h2><p>${esc(e.organization)} · ${esc(e.year)}</p><p>${esc(e.description)}</p>${
+      e.publication ? `<p>Publication: ${link(e.publication.url, e.publication.title)}</p>` : ""
+    }`)
+    .join("")}`,
+  Misc: `<h1>Gallery &amp; Skills</h1><p>${esc(seo.Misc.description)}</p>`,
+  Contact: `<h1>Contact</h1><p>${esc(seo.Contact.description)}</p>${profileLinks}`,
+};
 
 // Extra <head>/<noscript> content for a project page: a CreativeWork for
 // search engines, and readable text for crawlers that don't run JavaScript.
@@ -83,7 +122,6 @@ function projectPage(template, card) {
   const images = card.media.filter((m) => m.type === "image").map((m) => absUrl(m.url));
   const video = card.media.find((m) => m.type === "video");
   const ld = {
-    "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: card.title,
     description: card.longDescription || entry.description,
@@ -97,35 +135,22 @@ function projectPage(template, card) {
   if (card.code) ld.codeRepository = card.code;
   if (card.live) ld.sameAs = card.live;
   if (video) ld.video = { "@type": "VideoObject", name: card.title, description: entry.description, contentUrl: absUrl(video.url), thumbnailUrl: entry.image.url };
-  html = html.replace(
-    "</head>",
-    `  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  </head>`
-  );
+  html = withJsonLd(html, ld);
 
   const links = [
-    card.live && `<a href="${esc(card.live)}">Live</a>`,
-    card.code && `<a href="${esc(card.code)}">Code</a>`,
-    `<a href="${siteUrl}/portfolios">All projects</a>`,
+    card.live && link(card.live, "Live"),
+    card.code && link(card.code, "Code"),
+    link("/portfolios", "All projects"),
   ].filter(Boolean).join(" · ");
-  const noscript = `<noscript>
-      <main style="font-family: sans-serif; padding: 2rem; color: #cec9c9; background: #000">
-        <h1>${esc(card.title)}</h1>
-        <p>${esc(card.longDescription || entry.description)}</p>
-        <p>${card.tags.map(esc).join(", ")}</p>
-        <p>${links}</p>
-        <p>By <a href="${siteUrl}/">Rafay Ahmad (Bonevane)</a>.</p>
-      </main>
-    </noscript>`;
-  if (!/<noscript>[\s\S]*?<\/noscript>/.test(html)) throw new Error("seoPages: <noscript> not found");
-  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, noscript);
-  return withIndex(
+  return withContent(
     html,
-    `<article><h1>${esc(card.title)}</h1><p>${esc(card.longDescription || entry.description)}</p><p>${links}</p></article>`
+    `<h1>${esc(card.title)}</h1><p>${esc(card.longDescription || entry.description)}</p><p>${card.tags.map(esc).join(", ")}</p><p>${links}</p><p>By ${link("/", "Rafay Ahmad (Bonevane)")}.</p>`
   );
 }
 
+// No <lastmod>: the build can't tell which pages really changed, and stamping
+// them all with the build date teaches Google to ignore the field.
 function sitemap() {
-  const today = new Date().toISOString().slice(0, 10);
   const abs = (u) => siteUrl + "/" + u.replace(/^\.?\//, "");
   const projectImages = [...new Set(cards.map((c) => c.thumbnail).filter(Boolean))];
   const galleryImages = [...picsLeft, ...picsRight].map((p) => p.url);
@@ -139,14 +164,14 @@ function sitemap() {
       const imgs = (images[e.path] || [])
         .map((u) => `\n    <image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)
         .join("");
-      return `  <url>\n    <loc>${siteUrl}${e.path}</loc>\n    <lastmod>${today}</lastmod>${imgs}\n  </url>`;
+      return `  <url>\n    <loc>${siteUrl}${e.path}</loc>${imgs}\n  </url>`;
     });
   const projectUrls = projects.map((p) => {
     const imgs = [...new Set([p.thumbnail, ...p.media.filter((m) => m.type === "image").map((m) => m.url)])]
       .filter(Boolean)
       .map((u) => `\n    <image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)
       .join("");
-    return `  <url>\n    <loc>${siteUrl}/projects/${p.slug}</loc>\n    <lastmod>${today}</lastmod>${imgs}\n  </url>`;
+    return `  <url>\n    <loc>${siteUrl}/projects/${p.slug}</loc>${imgs}\n  </url>`;
   });
   const urls = [...pages, ...projectUrls].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -172,10 +197,18 @@ export default function seoPages() {
       const template = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
       const write = (file, html) => fs.writeFileSync(path.join(outDir, file), html);
 
-      write("index.html", withIndex(pageFor(template, seo.Home)));
+      const home = withJsonLd(pageFor(template, seo.Home), {
+        "@type": "ProfilePage",
+        "@id": `${siteUrl}/#profile`,
+        url: `${siteUrl}/`,
+        name: seo.Home.title,
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        mainEntity: { "@id": `${siteUrl}/#person` },
+      });
+      write("index.html", withContent(home, pageContent.Home));
       // /home is redirected to "/" in vercel.json, so it needs no file.
-      for (const key of ["Portfolios", "Misc", "Contact"]) {
-        write(`${seo[key].path.slice(1)}.html`, withIndex(pageFor(template, seo[key])));
+      for (const key of ["Portfolios", "Experience", "Misc", "Contact"]) {
+        write(`${seo[key].path.slice(1)}.html`, withContent(pageFor(template, seo[key]), pageContent[key]));
       }
       write("404.html", pageFor(template, seo[404]));
       fs.mkdirSync(path.join(outDir, "projects"), { recursive: true });

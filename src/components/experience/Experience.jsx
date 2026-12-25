@@ -133,6 +133,7 @@ export default function Experience({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-[999] bg-transparent flex items-center justify-center pointer-events-auto experience-backdrop">
+      <h1 className="sr-only">Rafay Ahmad: Experience & Publications</h1>
       
       {/* Floating Close Button */}
       <div 
@@ -197,9 +198,9 @@ export default function Experience({ onClose }) {
                 }}
               >
                 {/* Massive Title (Remains slightly visible and blurred when inactive) */}
-                <h1 className="exp-title font-[ElMessiri] text-center tracking-wide leading-tight px-4 text-white text-[5vw]">
+                <h2 className="exp-title font-[ElMessiri] text-center tracking-wide leading-tight px-4 text-white text-[5vw]">
                   {exp.title}
-                </h1>
+                </h2>
 
                 {/* Organization and Year (Fades out seamlessly) */}
                 <h3 

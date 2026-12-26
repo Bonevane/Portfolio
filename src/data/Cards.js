@@ -154,6 +154,14 @@ export const projects = [
     code: "https://github.com/Bonevane/Bridge",
     thumbnail: "/projects/Bridge.webp",
     media: [
+      {
+        type: 'video',
+        url: '/videos/bridge-promo.mp4',
+        uploadDate: '2026-10-24T00:00:00+05:00',
+        aspect: '16 / 9',
+        title: 'Bridge',
+        description: 'Your Android phone on your computer, from anywhere: screen mirroring even when locked, media controls, clipboard, notifications, files and audio.'
+      },
       { type: 'image', url: '/projects/Bridge.webp' },
       { type: 'image', url: '/projects/Bridge-2.webp' },
       { type: 'image', url: '/projects/Bridge-3.webp' }

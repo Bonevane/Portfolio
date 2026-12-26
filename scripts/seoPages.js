@@ -134,7 +134,18 @@ function projectPage(template, card) {
   };
   if (card.code) ld.codeRepository = card.code;
   if (card.live) ld.sameAs = card.live;
-  if (video) ld.video = { "@type": "VideoObject", name: card.title, description: entry.description, contentUrl: absUrl(video.url), thumbnailUrl: entry.image.url };
+  if (video) {
+    // Google rejects a video without an upload date.
+    if (!video.uploadDate) throw new Error(`seoPages: ${card.slug} has a video with no uploadDate`);
+    ld.video = {
+      "@type": "VideoObject",
+      name: card.title,
+      description: entry.description,
+      contentUrl: absUrl(video.url),
+      thumbnailUrl: entry.image.url,
+      uploadDate: video.uploadDate,
+    };
+  }
   html = withJsonLd(html, ld);
 
   const links = [

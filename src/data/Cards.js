@@ -103,6 +103,7 @@ export const projects = [
       {
         type: 'video',
         url: '/videos/f1-rl-lap.mp4',
+        uploadDate: '2026-12-25T20:09:56+05:00',
         aspect: '16 / 9',
         title: 'F1 RL Driver',
         description: 'One full lap of the Red Bull Ring in 1:11.4, driven by the trained agent, with an overlay of what it sees.'
@@ -305,6 +306,7 @@ export const projects = [
       { 
         type: 'video', 
         url: '/videos/gt-final.mp4', 
+        uploadDate: '2025-07-22T00:00:00+05:00',
         aspect: '2 / 1', // width / height, so the player is the right shape before it loads
         title: 'Moon Over the Castle', 
         description: 'A Gran Turismo 4 inspired cinematic movie sequence, rendered in Blender, and graded & edited in Adobe Premiere Pro.'
@@ -329,6 +331,7 @@ export const projects = [
       {
         type: 'video',
         url: '/videos/pixel-commercial.mp4',
+        uploadDate: '2026-07-20T00:00:00+05:00',
         aspect: '9 / 16',
         title: 'Made by Google',
         description: 'A full product commercial for my current daily driver, modelled, lit and animated in Blender.'
